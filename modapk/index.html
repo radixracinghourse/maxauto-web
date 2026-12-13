@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MODAPK · MaxAuto — Auto Accept Driver Maxride</title>
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --bg2: #141210;
+      --bg3: #1e1a17;
+      --bg4: #252018;
+      --accent: #f97316;
+      --accent2: #fb923c;
+      --red: #ef4444;
+      --red2: #dc2626;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --text: #f1ece8;
+      --muted: #9c8f85;
+      --border: #2a2320;
+      --border2: #3a2f28;
+      --glow: rgba(249,115,22,0.25);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLL ANIMATIONS ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-32px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(32px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(12,10,9,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border2);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.7rem;
+      font-weight: 900; font-size: 1.25rem;
+      background: linear-gradient(90deg, var(--accent), var(--red));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-decoration: none;
+    }
+    .nav-logo svg { flex-shrink: 0; }
+    .nav-logo-img {
+      width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+      border: 2px solid rgba(249,115,22,0.5);
+      flex-shrink: 0; display: block;
+      background: #fff;
+      padding: 2px;
+    }
+    .nav-logo-fallback {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--red));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 900; color: #fff;
+      flex-shrink: 0; -webkit-text-fill-color: #fff;
+    }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.88rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--red));
+      color: #fff; border: none; border-radius: 8px;
+      padding: 0.5rem 1.2rem; font-size: 0.88rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+    .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 95vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 5rem 1.5rem 4rem;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(239,68,68,0.2) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(249,115,22,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 0%, transparent 70%);
+      opacity: 0.4;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.35);
+      color: #fca5a5;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 1.8rem;
+      position: relative;
+    }
+    .badge-dot {
+      width: 7px; height: 7px;
+      background: var(--red);
+      border-radius: 50%;
+      animation: pulse-dot 1.5s ease infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--red) 60%, #f43f5e 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.1rem; color: var(--muted);
+      max-width: 520px; margin: 0 auto 2.8rem;
+      position: relative;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      justify-content: center; position: relative;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all .22s;
+    }
+    .btn-fire {
+      background: linear-gradient(135deg, var(--accent), var(--red));
+      color: #fff;
+      box-shadow: 0 0 28px var(--glow);
+    }
+    .btn-fire:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(249,115,22,0.4); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--border2);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .btn-wa {
+      background: #25d366; color: #fff;
+      box-shadow: 0 0 20px rgba(37,211,102,0.25);
+    }
+    .btn-wa:hover { background: #1db954; transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem; margin-top: 4rem;
+      justify-content: center; flex-wrap: wrap;
+      position: relative;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 2rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--red));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 6rem 1.5rem; }
+    .container { max-width: 920px; margin: 0 auto; }
+    .section-label {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent); margin-bottom: 0.7rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block; width: 20px; height: 2px;
+      background: var(--accent);
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900; margin-bottom: 0.8rem;
+      line-height: 1.2;
+    }
+    .section-desc { color: var(--muted); margin-bottom: 3rem; max-width: 580px; font-size: 1rem; }
+
+    /* ─── FEATURES ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .feat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 16px; padding: 1.6rem;
+      transition: all .25s;
+      position: relative; overflow: hidden;
+    }
+    .feat-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(249,115,22,0.05), transparent);
+      opacity: 0; transition: opacity .25s;
+    }
+    .feat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .feat-card:hover::before { opacity: 1; }
+    .feat-icon {
+      width: 44px; height: 44px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.25);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+    .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .feat-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+    /* ─── VIDEO ─── */
+    .video-section { background: var(--bg2); border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2); }
+    .video-wrap {
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border2);
+      box-shadow: 0 0 60px rgba(239,68,68,0.1);
+      max-width: 500px; margin: 0 auto 3.5rem;
+    }
+    .video-wrap video { width: 100%; display: block; background: #000; }
+    .video-label {
+      background: var(--bg3); padding: 0.7rem 1rem;
+      text-align: center; font-size: 0.84rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── STEPS ─── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex; gap: 1.4rem;
+      padding: 1.4rem 1.6rem;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      margin-bottom: 0.8rem;
+      transition: border-color .2s;
+    }
+    .step:hover { border-color: var(--border2); }
+    .step-num {
+      flex-shrink: 0;
+      width: 2.2rem; height: 2.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--red));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 800; color: #fff;
+      box-shadow: 0 0 12px var(--glow);
+    }
+    .step-body h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .step-body p { font-size: 0.87rem; color: var(--muted); }
+    code {
+      background: var(--bg4); border: 1px solid var(--border2);
+      border-radius: 5px; padding: 0.1rem 0.45rem;
+      font-size: 0.82rem; color: var(--accent2);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ─── FILTER ─── */
+    .info-warn {
+      display: flex; gap: 0.8rem; align-items: flex-start;
+      background: rgba(251,191,36,0.07);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 12px; padding: 1rem 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+    .info-warn-icon { color: var(--gold); flex-shrink: 0; margin-top: 2px; }
+    .info-warn p { font-size: 0.9rem; color: #fde68a; }
+    .info-warn strong { color: var(--gold); }
+
+    .filter-table-wrap {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px; overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: var(--bg3); padding: 0.9rem 1.1rem;
+      text-align: left; font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); border-bottom: 1px solid var(--border2);
+    }
+    td { padding: 0.9rem 1.1rem; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+
+    .modes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .mode-card {
+      border-radius: 14px; padding: 1.4rem 1.6rem;
+      border: 1.5px solid;
+    }
+    .mode-filter {
+      background: rgba(34,197,94,0.05);
+      border-color: rgba(34,197,94,0.3);
+    }
+    .mode-all {
+      background: rgba(239,68,68,0.05);
+      border-color: rgba(239,68,68,0.3);
+    }
+    .mode-tag {
+      display: inline-block; padding: 0.2rem 0.75rem;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 0.8rem;
+    }
+    .tag-green { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .tag-red { background: rgba(239,68,68,0.15); color: #f87171; }
+    .mode-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .mode-card p { font-size: 0.87rem; color: var(--muted); }
+
+    /* ─── DOWNLOAD ─── */
+    .dl-section { background: var(--bg2); border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2); }
+    .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .dl-card {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 16px; padding: 1.6rem;
+      display: flex; flex-direction: column; gap: 1rem;
+      transition: border-color .2s;
+    }
+    .dl-card:hover { border-color: var(--accent); }
+    .dl-card-head { display: flex; align-items: center; gap: 0.8rem; }
+    .dl-icon {
+      width: 44px; height: 44px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.25);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent); flex-shrink: 0;
+    }
+    .dl-card h3 { font-size: 1rem; font-weight: 700; }
+    .dl-card p { font-size: 0.84rem; color: var(--muted); flex: 1; }
+    .dl-badge {
+      display: inline-block; padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+      margin-left: 0.4rem;
+    }
+    .badge-new { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-old { background: rgba(156,143,133,0.15); color: var(--muted); }
+
+    /* ─── FAQ ─── */
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    details {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 12px; overflow: hidden;
+      transition: border-color .2s;
+    }
+    details[open] { border-color: var(--border2); }
+    summary {
+      padding: 1.1rem 1.3rem;
+      cursor: pointer; font-weight: 600; font-size: 0.93rem;
+      list-style: none;
+      display: flex; justify-content: space-between; align-items: center;
+      user-select: none; gap: 1rem;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .faq-toggle {
+      flex-shrink: 0; width: 22px; height: 22px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent); font-size: 1rem; line-height: 1;
+      transition: transform .2s;
+    }
+    details[open] .faq-toggle { transform: rotate(45deg); }
+    .faq-answer {
+      padding: 0 1.3rem 1.1rem;
+      font-size: 0.88rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* ─── TROUBLESHOOT ─── */
+    .trouble-list { display: flex; flex-direction: column; gap: 1rem; }
+    .trouble-card {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px; padding: 1.3rem 1.5rem;
+    }
+    .trouble-head {
+      display: flex; align-items: center; gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+    .trouble-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-red { background: var(--red); box-shadow: 0 0 8px rgba(239,68,68,0.5); }
+    .dot-yellow { background: var(--gold); box-shadow: 0 0 8px rgba(251,191,36,0.4); }
+    .trouble-card h4 { font-size: 0.93rem; font-weight: 700; }
+    .trouble-card ul { padding-left: 1.3rem; }
+    .trouble-card li { font-size: 0.87rem; color: var(--muted); margin-bottom: 0.35rem; line-height: 1.55; }
+
+    /* ─── CONTACT ─── */
+    .contact-section {
+      background: var(--bg2);
+      border-top: 1px solid var(--border2);
+    }
+    .contact-box {
+      background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(249,115,22,0.05));
+      border: 1px solid rgba(249,115,22,0.2);
+      border-radius: 20px; padding: 3rem 2rem;
+      text-align: center;
+    }
+    .contact-icon {
+      width: 64px; height: 64px;
+      background: rgba(249,115,22,0.1);
+      border: 1px solid rgba(249,115,22,0.25);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.4rem; color: var(--accent);
+    }
+    .contact-box h2 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.6rem; }
+    .contact-box p { color: var(--muted); margin-bottom: 1.8rem; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .wa-number {
+      display: inline-block;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px; padding: 0.65rem 1.6rem;
+      font-size: 1.15rem; font-weight: 800;
+      font-family: 'Courier New', monospace;
+      color: var(--green); letter-spacing: 0.05em;
+      margin-bottom: 1.8rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border2);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--muted); font-size: 0.84rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .modes-grid { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="../" class="nav-logo" title="Kembali ke LxG_9">
+    <img src="data:image/png;base64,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" alt="LxG_9" class="nav-logo-img"
+      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+    <div class="nav-logo-fallback" style="display:none;">L9</div>
+    MaxAuto <span style="font-size:0.68rem; font-weight:700; letter-spacing:0.04em; -webkit-text-fill-color:var(--accent2); color:var(--accent2); opacity:0.85; margin-left:0.2rem;">by LxG_9</span>
+  </a>
+  <div class="nav-links">
+    <a href="../">← LxG_9</a>
+    <a href="#fitur">Fitur</a>
+    <a href="#tutorial">Tutorial</a>
+    <a href="#filter">Filter</a>
+    <a href="#faq">FAQ</a>
+    <a href="#download">Download</a>
+    <a href="#kontak">Kontak</a>
+  </div>
+  <a href="#download" class="nav-cta">Download APK</a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <h1 class="reveal delay-1">
+    Auto Accept Orderan<br>
+    <span>Lebih Cepat dari Siapapun</span>
+  </h1>
+
+  <p class="hero-sub reveal delay-2">
+    30× burst click paralel — lebih agresif dari autoclicker biasa.
+    Filter harga dan jarak otomatis. Jalan terus di background.
+  </p>
+
+  <div class="hero-btns reveal delay-3">
+    <a href="#download" class="btn btn-fire">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download APK
+    </a>
+    <a href="#tutorial" class="btn btn-ghost">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      Lihat Tutorial
+    </a>
+    <a href="https://wa.me/62881010867891" target="_blank" class="btn btn-wa">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+      WA Admin
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat reveal delay-1">
+      <div class="stat-num">30×</div>
+      <div class="stat-label">Burst Click</div>
+    </div>
+    <div class="stat reveal delay-2">
+      <div class="stat-num">1ms</div>
+      <div class="stat-label">Poll Interval</div>
+    </div>
+    <div class="stat reveal delay-3">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Click Delay</div>
+    </div>
+    <div class="stat reveal delay-4">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Package Check</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FITUR ─── -->
+<section id="fitur">
+  <div class="container">
+    <div class="section-label reveal">Keunggulan</div>
+    <h2 class="section-title reveal">Kenapa Pilih MaxAuto?</h2>
+    <p class="section-desc reveal">Dirancang khusus untuk driver Maxride yang ingin dapat orderan lebih banyak tanpa rebutan manual.</p>
+
+    <div class="features-grid">
+      <div class="feat-card reveal delay-1">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>30× Burst Click Paralel</h3>
+        <p>Klik tombol terima 30 kali bersamaan di dua thread sekaligus. Lebih cepat dari autoclicker manapun di pasaran.</p>
+      </div>
+      <div class="feat-card reveal delay-2">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+        <h3>Filter Harga & Jarak</h3>
+        <p>Set minimum fare dan maksimum jarak — skip orderan yang tidak worth it secara otomatis tanpa kamu lihat.</p>
+      </div>
+      <div class="feat-card reveal delay-3">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Tidak Klik App Lain</h3>
+        <p>Scan window dengan validasi package Maxride terlebih dahulu. Dijamin tidak salah klik aplikasi lain di HP kamu.</p>
+      </div>
+      <div class="feat-card reveal delay-1">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <h3>Tanpa Skip Duplikat</h3>
+        <p>Orderan yang sama muncul lagi tetap diproses. Tidak ada peluang yang terlewat hanya karena dianggap duplikat.</p>
+      </div>
+      <div class="feat-card reveal delay-2">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><circle cx="18" cy="6" r="3"/><line x1="18" y1="3" x2="18" y2="1"/><line x1="21.196" y1="4.5" x2="22.928" y2="3.5"/><line x1="22.5" y1="7.5" x2="24.5" y2="7.5"/></svg>
+        </div>
+        <h3>Jalan Terus di Background</h3>
+        <p>Berbasis Accessibility Service — tetap aktif selama Maxride Driver tidak ditutup. Tidak perlu sentuh HP sama sekali.</p>
+      </div>
+      <div class="feat-card reveal delay-3">
+        <div class="feat-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Sistem Key Sendiri</h3>
+        <p>License key langsung dari admin. Tidak bergantung server pihak ketiga — lebih stabil dan tidak bisa dimatikan sembarangan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── VIDEO + TUTORIAL ─── -->
+<section id="tutorial" class="video-section">
+  <div class="container">
+    <div class="section-label reveal">Tutorial</div>
+    <h2 class="section-title reveal">Cara Setting dari Awal</h2>
+    <p class="section-desc reveal">Tonton video dulu, lalu ikuti langkah-langkah di bawah.</p>
+
+    <div class="video-wrap reveal">
+      <div style="position:relative; width:100%; padding-bottom:177.78%; background:var(--bg3);">
+        <iframe
+          src="https://drive.google.com/file/d/1PjrmwGjYhQcAFb0TnogwVFHO5IJptru6/preview"
+          style="position:absolute; inset:0; width:100%; height:100%; border:none;"
+          allow="autoplay; fullscreen"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="video-label">Tutorial — Setting MaxAuto dari Install sampai Auto Jalan</div>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal delay-1">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Install APK</h4>
+          <p>Download APK di bagian Download. Buka Settings HP → <code>Install unknown apps</code> → izinkan file manager. Buka file APK dan install.</p>
+        </div>
+      </div>
+      <div class="step reveal delay-2">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Input License Key</h4>
+          <p>Buka MaxAuto. Masukkan license key yang kamu dapat dari admin WhatsApp. Tap <code>Aktivasi</code> dan tunggu validasi.</p>
+        </div>
+      </div>
+      <div class="step reveal delay-3">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Aktifkan Accessibility Service</h4>
+          <p>Tap tombol <code>Aktifkan Auto Accept</code> → app langsung redirect ke Settings → Accessibility. Cari MaxAuto → tap → nyalakan toggle → confirm popup.</p>
+        </div>
+      </div>
+      <div class="step reveal delay-1">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Izinkan Penggunaan Baterai Tidak Dibatasi</h4>
+          <p>Settings → Apps → MaxAuto → Battery → pilih <code>Unrestricted</code> supaya sistem tidak membunuh MaxAuto di background.</p>
+        </div>
+      </div>
+      <div class="step reveal delay-2">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Set Filter (Opsional)</h4>
+          <p>Masuk menu Filter. Set <code>Min Fare</code> minimum harga orderan dan <code>Max Distance</code> maksimum jarak. Kosongkan untuk terima semua tanpa filter.</p>
+        </div>
+      </div>
+      <div class="step reveal delay-3">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Start Auto Accept</h4>
+          <p>Tap <code>Start Auto Accept</code> di halaman utama MaxAuto. Buka Maxride Driver — auto langsung jalan dan siap berebut orderan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FILTER ─── -->
+<section id="filter">
+  <div class="container">
+    <div class="section-label reveal">Pengaturan</div>
+    <h2 class="section-title reveal">Setting Filter Orderan</h2>
+    <p class="section-desc reveal">Biar MaxAuto pilih orderan sesuai kriteria kamu — tidak semua orderan perlu diambil.</p>
+
+    <div class="info-warn reveal">
+      <svg class="info-warn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <p><strong>Penting:</strong> Filter HANYA aktif saat kamu start dari <strong>dalam app</strong> (tap Start di halaman utama). Kalau start via notifikasi atau quick tile, semua orderan diambil tanpa filter apapun.</p>
+    </div>
+
+    <div class="filter-table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Fungsi</th>
+            <th>Contoh Input</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Min Fare</strong></td>
+            <td>Orderan di bawah harga ini dilewati otomatis</td>
+            <td><code>15000</code> → skip di bawah Rp 15.000</td>
+          </tr>
+          <tr>
+            <td><strong>Max Distance</strong></td>
+            <td>Orderan lebih jauh dari ini dilewati otomatis</td>
+            <td><code>5</code> → skip lebih dari 5 km</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="modes-grid reveal">
+      <div class="mode-card mode-filter">
+        <span class="mode-tag tag-green">Filter Aktif</span>
+        <h3>Start dari Dalam App</h3>
+        <p>Buka MaxAuto → tap <strong>Start Auto Accept</strong>. Filter Min Fare dan Max Distance berlaku penuh. Orderan tidak sesuai kriteria dilewati otomatis.</p>
+      </div>
+      <div class="mode-card mode-all">
+        <span class="mode-tag tag-red">Libas Semua</span>
+        <h3>Start via Notifikasi</h3>
+        <p>Tarik notification bar → tap tile MaxAuto. Filter diabaikan sepenuhnya. Cocok saat mau ambil semua orderan apapun tanpa pilih-pilih.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── DOWNLOAD ─── -->
+<section id="download" class="dl-section">
+  <div class="container">
+    <div class="section-label reveal">Download</div>
+    <h2 class="section-title reveal">Pilih Versi APK</h2>
+    <p class="section-desc reveal">Versi baru sudah include semua perbaikan dan fitur terbaru. Versi lama tersedia sebagai backup.</p>
+
+
+      <!-- ─── GT69 V3 NEW RELEASE CARD ─── -->
+      <style>
+        @keyframes gt69-glow {
+          0%, 100% { box-shadow: 0 0 18px rgba(239,68,68,0.35), 0 0 0 1px rgba(239,68,68,0.4); }
+          50% { box-shadow: 0 0 36px rgba(239,68,68,0.6), 0 0 0 1px rgba(239,68,68,0.6); }
+        }
+        @keyframes gt69-line {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        .gt69-card { animation: gt69-glow 2.4s ease-in-out infinite; }
+
+        /* ── animasi V3 ── */
+        /* logo melayang + cahaya */
+        @keyframes gt69-float {
+          0%, 100% { transform: translateY(0); box-shadow: 0 0 10px rgba(239,68,68,0.35); }
+          50% { transform: translateY(-5px); box-shadow: 0 8px 22px rgba(239,68,68,0.7); }
+        }
+        .gt69-logo { animation: gt69-float 3s ease-in-out infinite; }
+
+        /* petir SAPU kedip + gelombang burst */
+        @keyframes sapu-zap {
+          0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+          8% { transform: scale(1.25) rotate(-8deg); }
+          16% { transform: scale(0.95) rotate(6deg); opacity: 0.6; }
+          24% { transform: scale(1.1) rotate(0); opacity: 1; }
+        }
+        @keyframes sapu-ripple {
+          0% { transform: scale(1); opacity: 0.8; }
+          100% { transform: scale(2.4); opacity: 0; }
+        }
+        .sapu-icon { position: relative; }
+        .sapu-icon svg { animation: sapu-zap 1.6s ease-in-out infinite; }
+        .sapu-icon::before, .sapu-icon::after {
+          content: ''; position: absolute; inset: -1px;
+          border: 1.5px solid rgba(239,68,68,0.7); border-radius: 8px;
+          animation: sapu-ripple 1.6s ease-out infinite;
+          pointer-events: none;
+        }
+        .sapu-icon::after { animation-delay: 0.4s; }
+
+        /* kilau di tombol download */
+        @keyframes btn-shine {
+          0% { left: -60%; }
+          35%, 100% { left: 130%; }
+        }
+        .btn-shine { position: relative; overflow: hidden; }
+        .btn-shine::after {
+          content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+          background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent);
+          transform: skewX(-20deg);
+          animation: btn-shine 3s ease-in-out infinite;
+          pointer-events: none;
+        }
+
+        /* matikan animasi kalau HP diset "kurangi animasi" */
+        @media (prefers-reduced-motion: reduce) {
+          .gt69-card, .gt69-shimmer, .gt69-logo, .sapu-icon svg,
+          .sapu-icon::before, .sapu-icon::after, .btn-shine::after { animation: none !important; }
+        }
+        .gt69-shimmer {
+          position: absolute; top: 0; left: 0; right: 0; height: 2px;
+          background: linear-gradient(90deg, transparent, rgba(239,68,68,0.9), rgba(249,115,22,0.9), transparent);
+          animation: gt69-line 2.2s linear infinite;
+        }
+      </style>
+      <div class="dl-card gt69-card reveal" style="grid-column: 1 / -1; margin-bottom: 1.2rem; border-color: rgba(239,68,68,0.5); background: linear-gradient(135deg, rgba(239,68,68,0.09), rgba(249,115,22,0.04)); position: relative; overflow: hidden;">
+        <div class="gt69-shimmer"></div>
+        <div class="dl-card-head">
+          <div class="dl-icon gt69-logo" style="background: transparent; border-color: rgba(239,68,68,0.3); padding: 0; overflow: hidden; width: 52px; height: 52px; border-radius: 14px;">
+            <img src="data:image/png;base64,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" style="width:100%; height:100%; object-fit:cover; border-radius:14px;" alt="GT69">
+          </div>
+          <div>
+            <h3 style="font-size: 1.1rem;">Garuda Tersakiti 69 V3 <span class="dl-badge" style="background: rgba(239,68,68,0.18); color: #f87171; padding: 0.2rem 0.7rem; border-radius: 6px; margin-left: 0.4rem; border: 1px solid rgba(239,68,68,0.45);">NEW RELEASE</span></h3>
+          </div>
+        </div>
+
+        <p>Auto accept generasi V3 — versi terbaru dan paling stabil. Klik gesture makin cepat, filter Tujuan Saya dan Block Area, indikator sinyal server, dan orderan terjadwal ikut diproses sesuai filter ongkos. Tiga mode operasi, jalan terus di background.</p>
+
+        <!-- mode rows — stack vertical on mobile, 3-col on wider screens -->
+        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+
+          <!-- SAPU -->
+          <div style="background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 10px; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.9rem;">
+            <div class="sapu-icon" style="flex-shrink:0; display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:8px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#f87171; margin-bottom:0.15rem;">SAPU</div>
+              <div style="font-size:0.9rem; font-weight:700; color:var(--text);"><span class="count-up" data-target="200">200</span>× Burst <span style="font-size:0.75rem; font-weight:500; color:var(--muted);">(gesture + cadangan)</span></div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:0.68rem; color:var(--muted); margin-bottom:0.1rem;">Delay</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#f87171;">0 ms</div>
+            </div>
+          </div>
+
+          <!-- NORMAL -->
+          <div style="background: rgba(249,115,22,0.07); border: 1px solid rgba(249,115,22,0.25); border-radius: 10px; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.9rem;">
+            <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.3); border-radius:8px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#fb923c; margin-bottom:0.15rem;">SORTIR</div>
+              <div style="font-size:0.9rem; font-weight:700; color:var(--text);"><span class="count-up" data-target="100">100</span>× Burst</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:0.68rem; color:var(--muted); margin-bottom:0.1rem;">Delay</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#fb923c;">0 ms</div>
+            </div>
+          </div>
+
+          <!-- SLOW -->
+          <div style="background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.22); border-radius: 10px; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.9rem;">
+            <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:8px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#4ade80; margin-bottom:0.15rem;">FILTER</div>
+              <div style="font-size:0.9rem; font-weight:700; color:var(--text);">Tujuan Saya &amp; Block Area</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:0.68rem; color:var(--muted); margin-bottom:0.1rem;">Delay</div>
+              <div style="font-size:0.88rem; font-weight:700; color:#4ade80;">0 ms</div>
+            </div>
+          </div>
+
+        </div>
+
+        <a href="https://github.com/radixracinghourse/maxauto-web/releases/download/v1.0/GT69_V3.apk" class="btn btn-fire btn-shine" style="justify-content: center; background: linear-gradient(135deg, var(--red), var(--accent)); box-shadow: 0 0 24px rgba(239,68,68,0.35);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download GT69 V3
+        </a>
+      </div>
+      <!-- ─── END GT69 CARD ─── -->
+
+    <div class="dl-grid">
+      <div class="dl-card reveal delay-1">
+        <div class="dl-card-head">
+          <div class="dl-icon" style="padding: 0; overflow: hidden;">
+            <img src="data:image/png;base64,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" style="width:100%; height:100%; object-fit:cover;" alt="GT69">
+          </div>
+          <div>
+            <h3>Garuda Tersakiti 69 v2 <span class="dl-badge badge-old">v2</span></h3>
+          </div>
+        </div>
+        <p>Versi GT69 sebelumnya. Filter Tujuan Saya &amp; Block Area, 3 mode operasi. Download ini kalau V3 ada masalah di HP kamu atau sebagai cadangan.</p>
+        <a href="https://github.com/radixracinghourse/maxauto-web/releases/download/v1.0/GT69_v2.apk" class="btn btn-fire" style="justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download GT69 v2
+        </a>
+      </div>
+      <div class="dl-card reveal delay-1">
+        <div class="dl-card-head">
+          <div class="dl-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <h3>MaxAuto V3 <span class="dl-badge badge-new">NEW</span></h3>
+          </div>
+        </div>
+        <p>Filter harga & jarak fixed. Burst 50× dual channel. Zero delay antar orderan. Tidak klik app lain. Support semua HP.</p>
+        <a href="https://github.com/radixracinghourse/maxauto-web/releases/download/v1.0/MaxAuto_v3.apk" class="btn btn-fire" style="justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download V3
+        </a>
+      </div>
+
+      <div class="dl-card reveal delay-2">
+        <div class="dl-card-head">
+          <div class="dl-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <h3>MaxAuto V2 <span class="dl-badge badge-new">NEW</span></h3>
+          </div>
+        </div>
+        <p>Versi sebelumnya. Download ini kalau V3 ada masalah di HP kamu atau sebagai cadangan.</p>
+        <a href="https://github.com/radixracinghourse/maxauto-web/releases/download/v1.0/MaxAutoNew_v2.apk" class="btn btn-fire" style="justify-content: center; opacity: 0.6;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download V2
+        </a>
+      </div>
+
+      <div class="dl-card reveal delay-3">
+        <div class="dl-card-head">
+          <div class="dl-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <h3>MaxAuto V1 <span class="dl-badge badge-old">v1</span></h3>
+          </div>
+        </div>
+        <p>Versi original pertama. Cadangan terakhir kalau V2 dan V3 keduanya bermasalah di HP kamu.</p>
+        <a href="https://github.com/radixracinghourse/maxauto-web/releases/download/v1.0/MaxAutoOld.apk" class="btn btn-ghost" style="justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download V1
+        </a>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.5rem;">
+      <a href="https://wa.me/62881010867891" target="_blank" class="btn btn-wa reveal" style="display: inline-flex;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        Butuh License Key? Chat Admin
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FAQ ─── -->
+<section id="faq">
+  <div class="container">
+    <div class="section-label reveal">FAQ</div>
+    <h2 class="section-title reveal">Pertanyaan yang Sering Ditanya</h2>
+    <p class="section-desc reveal">Baca dulu sebelum tanya ke admin — mungkin jawabannya sudah ada di sini.</p>
+
+    <div class="faq-list">
+      <details class="reveal delay-1">
+        <summary>Apakah HP harus menyala terus saat auto jalan? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Sebagian. Accessibility Service tetap aktif saat layar mati, tapi klik via gesture (tap layar) tidak bisa dijalankan tanpa layar menyala di kebanyakan HP Android. Yang tetap jalan adalah klik via API langsung — masih lebih cepat dari klik manual, tapi tidak full burst. Untuk performa maksimal, biarkan layar menyala atau pakai screen stay-on.</div>
+      </details>
+      <details class="reveal delay-2">
+        <summary>Filter sudah diset tapi masih libas semua orderan? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Kemungkinan besar kamu start via notifikasi atau quick tile. Mode itu bypass semua filter. Start dari <strong>dalam app</strong> — tap Start di halaman utama MaxAuto — supaya filter aktif.</div>
+      </details>
+      <details class="reveal delay-3">
+        <summary>Auto berhenti sendiri padahal belum saya stop? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Ada tiga penyebab umum: (1) Maxride Driver di-swipe tutup dari recent apps, (2) battery optimization MaxAuto masih aktif — sistem membunuh app di background, (3) accessibility service di-reset sistem setelah restart HP.</div>
+      </details>
+      <details class="reveal delay-1">
+        <summary>Setelah restart HP auto tidak jalan lagi, normal? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Normal. Accessibility service perlu diaktifkan ulang lewat app setelah reboot HP. Buka MaxAuto, tap Start, selesai. Ini memang perilaku standar accessibility service di Android.</div>
+      </details>
+      <details class="reveal delay-2">
+        <summary>Bisa jalan bersamaan dengan autoclicker lain? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Tidak disarankan. MaxAuto sudah lebih agresif dari autoclicker biasa dengan 30× burst paralel. Jalankan salah satu saja supaya tidak ada konflik klik.</div>
+      </details>
+      <details class="reveal delay-3">
+        <summary>License key expired, cara perpanjang? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Hubungi admin via WhatsApp untuk renew key. Setelah dapat key baru, buka MaxAuto → masuk menu Lisensi → input key baru → Aktivasi.</div>
+      </details>
+      <details class="reveal delay-1">
+        <summary>MaxAuto bisa jalan tanpa internet? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Auto accept-nya bisa jalan offline setelah validasi pertama. Validasi license butuh internet sekali saat buka app — setelah itu tidak perlu koneksi untuk auto accept-nya.</div>
+      </details>
+      <details class="reveal delay-2">
+        <summary>Apakah MaxAuto deteksi semua jenis orderan Maxride? <span class="faq-toggle">+</span></summary>
+        <div class="faq-answer">Ya. MaxAuto scan semua window aktif Maxride Driver secara bersamaan — termasuk popup orderan yang muncul di layer terpisah dari window utama.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TROUBLESHOOT ─── -->
+<section id="troubleshoot" style="background: var(--bg2); border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2);">
+  <div class="container">
+    <div class="section-label reveal">Troubleshooting</div>
+    <h2 class="section-title reveal">Ada Masalah?</h2>
+    <p class="section-desc reveal">Cek panduan ini dulu sebelum hubungi admin — 90% masalah bisa diselesaikan sendiri.</p>
+
+    <div class="trouble-list">
+      <div class="trouble-card reveal delay-1">
+        <div class="trouble-head">
+          <div class="trouble-dot dot-red"></div>
+          <h4>Auto tidak jalan sama sekali</h4>
+        </div>
+        <ul>
+          <li>Cek accessibility service sudah ON — Settings → Accessibility → MaxAuto → pastikan toggle menyala</li>
+          <li>Cek license key masih valid — buka app dan lihat status di halaman utama</li>
+          <li>Pastikan Maxride Driver sudah terbuka sebelum start auto</li>
+          <li>Restart MaxAuto, tap Start ulang</li>
+        </ul>
+      </div>
+      <div class="trouble-card reveal delay-2">
+        <div class="trouble-head">
+          <div class="trouble-dot dot-yellow"></div>
+          <h4>Auto jalan tapi tidak klik orderan</h4>
+        </div>
+        <ul>
+          <li>Cek filter — mungkin semua orderan tersortir. Coba kosongkan filter dulu untuk test</li>
+          <li>Pastikan Maxride Driver terbuka dan tidak di-minimize saat orderan masuk pertama kali</li>
+          <li>Kalau Maxride baru ada update besar, UI-nya mungkin berubah — tunggu update MaxAuto dari admin</li>
+        </ul>
+      </div>
+      <div class="trouble-card reveal delay-3">
+        <div class="trouble-head">
+          <div class="trouble-dot dot-yellow"></div>
+          <h4>Auto klik tapi orderan tidak masuk</h4>
+        </div>
+        <ul>
+          <li>Ini bukan masalah MaxAuto — berarti driver lain lebih cepat dari kamu</li>
+          <li>Maxride pakai sistem first-come-first-served, MaxAuto sudah burst 30× klik paralel</li>
+          <li>Pastikan koneksi internet Maxride Driver stabil dan tidak lemot</li>
+        </ul>
+      </div>
+      <div class="trouble-card reveal delay-1">
+        <div class="trouble-head">
+          <div class="trouble-dot dot-yellow"></div>
+          <h4>Filter tidak berfungsi</h4>
+        </div>
+        <ul>
+          <li>Stop auto → set ulang filter → Start lagi dari dalam app, bukan dari notifikasi</li>
+          <li>Input angka saja tanpa titik atau koma — contoh tulis <code>15000</code> bukan <code>15.000</code></li>
+        </ul>
+      </div>
+      <div class="trouble-card reveal delay-2">
+        <div class="trouble-head">
+          <div class="trouble-dot dot-red"></div>
+          <h4>App crash atau force close terus</h4>
+        </div>
+        <ul>
+          <li>Uninstall → download APK terbaru dari halaman ini → install ulang</li>
+          <li>Kalau masih crash setelah install ulang, hubungi admin WhatsApp dengan screenshot error</li>
+        </ul>
+      </div>
+      <div class="trouble-card reveal delay-3">
+        <div class="trouble-head">
+          <div class="trouble-dot dot-yellow"></div>
+          <h4>Baterai cepat habis saat MaxAuto jalan</h4>
+        </div>
+        <ul>
+          <li>Matikan battery optimization untuk MaxAuto — Settings → Apps → MaxAuto → Battery → Unrestricted</li>
+          <li>Konsumsi baterai lebih tinggi adalah trade-off normal dari polling setiap 1ms untuk kecepatan maksimum</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── KONTAK ─── -->
+<section id="kontak" class="contact-section">
+  <div class="container">
+    <div class="contact-box reveal">
+      <div class="contact-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+      </div>
+      <h2>Butuh License Key atau Bantuan?</h2>
+      <p>Hubungi admin langsung via WhatsApp. Balas cepat, siap bantu dari aktivasi sampai masalah teknis.</p>
+      <div class="wa-number">0881010867891</div>
+      <br/>
+      <a href="https://wa.me/62881010867891" target="_blank" class="btn btn-wa" style="font-size: 1rem; padding: 0.95rem 2.2rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        Chat WhatsApp Sekarang
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <p style="font-weight: 800; margin-bottom: 0.3rem; color: var(--text); font-size: 1rem;">MaxAuto</p>
+  <p>Auto Accept untuk Driver Maxride &middot; 2026</p>
+  <p style="margin-top: 0.4rem; color: var(--accent); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;">Mod by LxG_9</p>
+  <p style="margin-top: 0.4rem;">
+    <a href="../">← Kembali ke LxG_9 · Jasa Custom</a>
+  </p>
+  <p style="margin-top: 0.4rem;">
+    Butuh key atau bantuan? <a href="https://wa.me/62881010867891">Chat Admin WA</a>
+  </p>
+</footer>
+
+<!-- ─── SCROLL ANIMATION SCRIPT ─── -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+    observer.observe(el);
+  });
+
+  // angka burst naik dari 0 saat kelihatan di layar
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      countObserver.unobserve(el);
+      const target = parseInt(el.dataset.target, 10);
+      if (reduceMotion) { el.textContent = target; return; }
+      const duration = 1200;
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.count-up').forEach(el => countObserver.observe(el));
+</script>
+
+</body>
+</html>
